@@ -18,6 +18,14 @@ make test      # pytest
 make check     # lint + test (what CI runs)
 ```
 
+These hit the real SEC API (rate-limited to 5 req/s) and never run in CI:
+
+```sh
+make test-live      # a few live API checks
+make bulk-download  # ~3 GB of EDGAR bulk zips into data/bulk/
+make fixtures       # re-record the trimmed test fixtures
+```
+
 Copy `.env.example` to `.env` and fill in your values. Never commit `.env`.
 
 ## License
