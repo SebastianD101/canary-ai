@@ -9,7 +9,11 @@ authors = [
     { name = "Sebastian", email = "61755980+SebastianD101@users.noreply.github.com" }
 ]
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
@@ -36,5 +40,9 @@ known-first-party = ["canaryai"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers", "--strict-config"]
+pythonpath = ["."]
+# Live tests hit the real SEC API; they never run by default or in CI.
+# Run them explicitly with: uv run pytest -m live
+addopts = ["-ra", "--strict-markers", "--strict-config", "-m", "not live"]
+markers = ["live: calls the real SEC API (needs SEC_CONTACT_EMAIL); run with -m live"]
 xfail_strict = true
