@@ -121,7 +121,7 @@ _MAX_TITLE = 200
 # Words left lowercase in Title Case ("Entry into a Material Definitive Agreement").
 _MINOR_WORDS = frozenset(
     {"a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "of", "off", "on", "or",
-     "the", "to", "under", "upon", "with"}
+     "that", "the", "to", "under", "upon", "with"}
 )  # fmt: skip
 
 
