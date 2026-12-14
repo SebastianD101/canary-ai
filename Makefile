@@ -1,7 +1,7 @@
 # Every target is a thin wrapper around a `uv run` command,
 # so it also works on machines without make.
 
-.PHONY: install lint format test test-live check bulk-download fixtures
+.PHONY: install lint format test test-live check bulk-download fixtures scan-distress
 
 install:
 	uv sync
@@ -29,3 +29,8 @@ bulk-download:
 
 fixtures:
 	uv run python scripts/record_fixtures.py
+
+# Recent distress 8-Ks across all filers, from data/bulk/submissions.zip (run bulk-download first).
+# Tagging fetches each 8-K once (cached), ~4 min for a year of filings.
+scan-distress:
+	uv run python scripts/scan_distress.py --days 365 --tag --csv data/distress_scan.csv

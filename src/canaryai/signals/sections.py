@@ -22,7 +22,7 @@ _BLOCK_TAGS = frozenset(
     {
         "address", "article", "aside", "blockquote", "br", "center", "dd", "div", "dl", "dt",
         "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5",
-        "h6", "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "table",
+        "h6", "header", "hr", "li", "main", "nav", "ol", "p", "section", "table",
         "tbody", "thead", "tfoot", "tr", "ul",
     }
 )  # fmt: skip
@@ -80,6 +80,10 @@ def html_to_text(html: str | bytes) -> str:
             continue
         if tag is None or tag.startswith(("_", "!", "-")) or tag in _SKIP_TAGS or _is_hidden(item):
             continue  # comments, doctype, hidden subtrees
+        if tag == "pre":
+            # Older filings wrap a whole plain-text document in <pre>: keep its lines.
+            parts.extend(["\n", item.text(deep=True), "\n"])
+            continue
         if tag in _BLOCK_TAGS:
             parts.append("\n")
             stack.append(None)

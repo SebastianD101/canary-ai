@@ -183,3 +183,13 @@ def test_find_section_prefers_non_empty_and_handles_missing():
     assert found is not None
     assert found.text == "The default."
     assert find_section(sections, "1.03") is None
+
+
+def test_pre_wrapped_text_keeps_its_lines():
+    html = (
+        b"<html><body><pre>\nITEM 1.03  BANKRUPTCY OR RECEIVERSHIP\n\n"
+        b"On May 1 the Company filed under Chapter 11.\n\nITEM 9.01  EXHIBITS\n</pre></body></html>"
+    )
+    sections = split_items(document_text(html))
+    assert [s.item for s in sections] == ["1.03", "9.01"]
+    assert sections[0].text == "On May 1 the Company filed under Chapter 11."
