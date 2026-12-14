@@ -71,6 +71,35 @@ CASES_301 = [
         "Nasdaq Global Select Market from the New York Stock Exchange",
     ),
     (
+        "exchange_transfer",
+        "the Company intends to delist its Equity Securities from Nasdaq and transfer the listing "
+        "to the Texas Stock Exchange LLC",
+    ),
+    (
+        "tier_downgrade",
+        "the Company submitted to Nasdaq an application to transfer the listing of its Listed "
+        "Securities from the Nasdaq Global Market to the Nasdaq Capital Market",
+    ),
+    (
+        "delist_determination",
+        "the Company received an Additional Staff Determination letter from the Listing "
+        "Qualifications Department",
+    ),
+    (
+        "delist_determination",
+        "received a letter (the \u201cStaff Determination\u201d) from the Listing "
+        "Qualifications Department",
+    ),
+    (
+        "market_value",
+        "the Company's MVPHS having been below $15,000,000 for the prior 30 consecutive business "
+        "days",
+    ),
+    (
+        "governance",
+        "requires the Company to hold an annual meeting of shareholders within twelve months",
+    ),
+    (
         "voluntary_delisting",
         "the Company provided written notice to Nasdaq, in accordance with Nasdaq Listing Rule "
         "5840(j), of the Company's intention to voluntarily withdraw its common stock",
@@ -116,6 +145,11 @@ CASES_204 = [
         "redemption",
         "the Issuers issued a conditional notice of full optional redemption to redeem all of the "
         "2029 Secured Notes",
+    ),
+    (
+        "redemption",
+        "The closing of the Transaction triggered the obligation to provide partial mandatory "
+        "repayment under the Term Loan Credit Agreement",
     ),
 ]
 
@@ -182,6 +216,39 @@ def test_negation_applies_per_match():
     assert "regained_compliance" in tag_section("3.01", text)
 
 
+@pytest.mark.parametrize(
+    ("tag", "text"),
+    [
+        # Hypotheticals in first-notice boilerplate are not determinations.
+        (
+            "delist_determination",
+            "If the Company does not regain compliance, Nasdaq will provide written notification "
+            "that its securities are subject to delisting. At that time, the Company may appeal "
+            "the delisting determination to a hearings panel.",
+        ),
+        # Bid-price notices name market value only as a condition for more time.
+        (
+            "market_value",
+            "To qualify, the Company will be required to meet the continued listing requirement "
+            "for market value of publicly held shares and all other initial listing standards.",
+        ),
+        # Moving down a tier buys time: it must not read as a benign exchange transfer.
+        (
+            "exchange_transfer",
+            "the Company may be eligible for an additional 180 calendar day compliance period "
+            "if it applies to transfer the listing of its common stock from the Nasdaq Global "
+            "Select Market to the Nasdaq Capital Market",
+        ),
+        (
+            "exchange_transfer",
+            "the Company applied to transfer its listing from the NYSE to NYSE American",
+        ),
+    ],
+)
+def test_boilerplate_does_not_tag(tag, text):
+    assert tag not in tag_section("3.01", text)
+
+
 def test_a_plain_bid_price_notice_is_not_benign():
     text = CASES_301[2][1]
     tags = tag_section("3.01", text)
@@ -225,3 +292,19 @@ def test_item_title_is_not_tagged():
 )
 def test_is_by_reference(text, expected):
     assert is_by_reference(text) is expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "then Nasdaq will notify the Company of its determination to delist the common stock",
+        "The Company would have the right to appeal a determination to delist the Common Stock",
+    ],
+)
+def test_hypothetical_determination_is_not_tagged(text):
+    assert "delist_determination" not in tag_section("3.01", text)
+
+
+def test_negated_redemption():
+    text = "This Current Report does not constitute a notice of redemption of the Notes."
+    assert "redemption" not in tag_section("2.04", text)

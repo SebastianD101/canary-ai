@@ -37,7 +37,10 @@ def _rule(tag: str, *alternatives: str, negatable: bool = False) -> Rule:
     return Rule(tag, re.compile("|".join(f"(?:{a})" for a in alternatives), _FLAGS), negatable)
 
 
+_QUOTE = '["\u201c]'  # straight or curly double quote
 _EQUITY = rf"(?:stock|share)holders{_APOS}?\s+(?:equity|deficit)"
+# "transfer the listing of its common stock from X to the ..." (destination follows).
+_TRANSFER = r"\btransfer\w*\b[^.]{0,160}?\bto (?:the )?"
 
 RULES: dict[str, tuple[Rule, ...]] = {
     "3.01": (
@@ -61,15 +64,18 @@ RULES: dict[str, tuple[Rule, ...]] = {
             r"low selling price",
         ),
         _rule(
+            # Not the bare phrase "market value of publicly held shares": bid-price
+            # notices name it as a condition for a second compliance period.
             "market_value",
-            r"market value of (?:listed securities|publicly held shares)",
             r"\bMVLS\b",
             r"\bMVPHS\b",
             r"5550\(b\)\(2\)",
             r"5450\(b\)\(2\)\(C\)",
             r"5450\(b\)\(3\)\(C\)",
             r"802\.01B",
-            r"market capitali[sz]ation",
+            r"(?:below|less than|fail\w* to (?:comply|meet|maintain)|not in compliance|deficien\w*)"
+            r"[^.]{0,80}market (?:value|capitali[sz]ation)",
+            r"market (?:value|capitali[sz]ation)[^.]{0,80}(?:below|less than)",
         ),
         _rule("equity_deficit", _EQUITY, r"5550\(b\)\(1\)", r"5450\(b\)\(1\)", r"1003\(a\)"),
         _rule(
@@ -78,7 +84,16 @@ RULES: dict[str, tuple[Rule, ...]] = {
             r"5550\(a\)\([34]\)",
             r"5450\(a\)\(2\)",
         ),
-        _rule("governance", r"\b5605\b", r"\b5620\b", r"\b5635\b", r"303A", r"audit committee"),
+        _rule(
+            "governance",
+            r"\b5605\b",
+            r"\b5620\b",
+            r"\b5635\b",
+            r"303A",
+            r"audit committee",
+            r"annual meeting",
+            r"corporate governance",
+        ),
         _rule(
             "spac_deadline",
             r"IM-5101-2",
@@ -87,13 +102,17 @@ RULES: dict[str, tuple[Rule, ...]] = {
         ),
         # Where the process stands.
         _rule(
+            # A determination actually made, not the boilerplate "the Company may
+            # appeal the delisting determination" found in most first notices.
             "delist_determination",
             r"determined to delist",
-            r"determination to delist",
-            r"delist(?:ing)? determination",
-            r"staff determination",
             r"commence proceedings to delist",
-            r"Form 25-NSE",
+            r"scheduled for delisting",
+            r"(?:received|issued|receipt of|delivered)\s+(?:a|an|the)\s+(?:additional\s+)?"
+            r"(?:staff\s+)?(?:delisting\s+)?determination",
+            r"\(the\s+"
+            + _QUOTE
+            + r"?(?:additional\s+)?(?:staff\s+)?(?:delisting\s+)?determination",
         ),
         _rule(
             "regained_compliance",
@@ -111,11 +130,16 @@ RULES: dict[str, tuple[Rule, ...]] = {
             r"\bmerger sub\b",
         ),
         _rule(
+            # A move to another exchange. Moving down a tier is not benign: see below.
             "exchange_transfer",
-            r"transfer(?:ring)? (?:of )?(?:the |its )?(?:listing|common stock|class a common stock"
-            r"|securities|shares|ordinary shares)[^.]{0,120}?\bto (?:the )?"
-            r"(?:nasdaq|nyse|new york stock exchange)",
-            r"transfer (?:of )?(?:the |its |the company" + _APOS + r"s )listing",
+            _TRANSFER + r"(?:new york stock exchange|nyse(?! american)|nasdaq global"
+            r"|texas stock exchange|txse|cboe)",
+        ),
+        _rule(
+            # Nasdaq Global -> Capital Market, or NYSE -> NYSE American: done to buy a
+            # second compliance period, so it is a distress signal, not a benign move.
+            "tier_downgrade",
+            _TRANSFER + r"(?:nasdaq capital market|nyse american)",
         ),
         _rule(
             "voluntary_delisting",
@@ -156,6 +180,9 @@ RULES: dict[str, tuple[Rule, ...]] = {
             r"notice of redemption",
             r"(?:repaid|prepaid|redeemed) in full",
             r"repayment in full",
+            r"(?:mandatory|partial) (?:prepayment|repayment)",
+            r"repayment of the (?:prior|existing)",
+            negatable=True,  # "does not constitute a notice of redemption"
         ),
     ),
     "1.03": (
