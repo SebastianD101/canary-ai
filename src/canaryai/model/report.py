@@ -46,8 +46,9 @@ def markdown(report: dict[str, Any]) -> str:
         f"Each fold tests one calendar year and trains only on filings at least "
         f"{report['gap_days']} days before it. Hyperparameters are fixed (no tuning).",
         "",
-        "Read PR AUC and top-decile precision against the base rate: with a ~1-2% base "
-        "rate, a random ranking has PR AUC equal to the base rate.",
+        "Read PR AUC and top-decile precision against the base rate "
+        f"({_f(report['pooled']['lgbm']['base_rate'], True)} pooled): a random ranking "
+        "scores a PR AUC and a top-10% precision equal to the base rate.",
         "",
         "## Pooled out-of-fold",
         "",

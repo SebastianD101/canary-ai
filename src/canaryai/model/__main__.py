@@ -175,8 +175,12 @@ def cmd_noise_sample(settings: Settings) -> None:
 
 
 def cmd_label_noise(settings: Settings) -> None:
+    import sys
+
     from canaryai.labeling import load_items, run
 
+    # A cp1252 console can't show every character in a filing; don't crash on one.
+    sys.stdout.reconfigure(errors="replace")  # type: ignore[union-attr]
     summary = run(load_items(NOISE_DIR / "sample.jsonl"), NOISE_DIR / "labels.csv")
     judged = summary["yes"] + summary["no"]
     if judged:
