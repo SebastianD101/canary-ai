@@ -135,6 +135,8 @@ def test_no_assets_means_no_row():
 
 
 class FakeCompanyFacts:
+    cik = 42
+
     def __init__(self, facts):
         self._facts = facts
 
@@ -148,7 +150,7 @@ def test_company_features_falls_back_to_latest_balance_sheet():
         ("acc-2", "10-Q", date(2022, 5, 1), date(2022, 3, 31)),  # no assets then: dropped
     ]
     out = company_features(FakeCompanyFacts(base_facts()), rows)
-    assert [r["accession_number"] for r in out] == ["acc-1"]
+    assert [(r["cik"], r["accession_number"]) for r in out] == [(42, "acc-1")]
     assert out[0]["liab_to_assets"] == pytest.approx(0.6)
 
 

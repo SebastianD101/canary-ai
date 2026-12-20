@@ -17,6 +17,9 @@ SEVERE_ITEMS = sorted(code for code, spec in ITEMS.items() if spec.severity >= S
 LOOKBACK = timedelta(days=365)
 
 KEY_COLUMNS = ("cik", "accession_number", "form", "filing_date", "report_date")
+# Co-registrants (e.g. a utility and its subsidiaries) file under one accession
+# number, so a row is identified by both.
+ROW_KEY = ["cik", "accession_number"]
 
 
 def severe_8k_counts(rows: pl.DataFrame, eightk: pl.DataFrame) -> pl.DataFrame:
@@ -38,12 +41,12 @@ def severe_8k_counts(rows: pl.DataFrame, eightk: pl.DataFrame) -> pl.DataFrame:
             (pl.col("signal_date") < pl.col("filing_date"))
             & (pl.col("signal_date") >= pl.col("filing_date") - LOOKBACK)
         )
-        .group_by("accession_number")
+        .group_by(ROW_KEY)
         .agg(severe_8k_12m=pl.len().cast(pl.Float64))
     )
     return (
-        rows.select("accession_number")
-        .join(counts, on="accession_number", how="left")
+        rows.select(ROW_KEY)
+        .join(counts, on=ROW_KEY, how="left")
         .with_columns(pl.col("severe_8k_12m").fill_null(0.0))
     )
 
@@ -51,8 +54,8 @@ def severe_8k_counts(rows: pl.DataFrame, eightk: pl.DataFrame) -> pl.DataFrame:
 def build_dataset(u: Universe, *, tagged: pl.DataFrame, features: pl.DataFrame) -> pl.DataFrame:
     events = distress_events(apply_filters(tagged))
     rows = label_rows(u.periodic, events, data_end=u.data_end)
-    rows = rows.join(features, on="accession_number", how="inner")
-    rows = rows.join(severe_8k_counts(rows, u.eightk), on="accession_number", how="left")
+    rows = rows.join(features, on=ROW_KEY, how="inner")
+    rows = rows.join(severe_8k_counts(rows, u.eightk), on=ROW_KEY, how="left")
     return rows.select(*KEY_COLUMNS, "target", "days_to_event", *FEATURES).sort(
         "filing_date", "cik"
     )

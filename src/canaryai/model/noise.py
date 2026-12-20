@@ -34,6 +34,7 @@ def first_events(events: pl.DataFrame) -> pl.DataFrame:
         .group_by("cik", maintain_order=True)
         .first()
         .filter(pl.col("filing_date") >= START)
+        .unique("accession_number", keep="first")  # co-registrants: one document, one item
         .sort("cik", "filing_date")
     )
 

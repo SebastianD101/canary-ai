@@ -63,7 +63,11 @@ def test_build_dataset_end_to_end():
         }
     )
     features = pl.DataFrame(
-        {"accession_number": ["p1", "p2", "p3"], **{f: [0.5, 0.6, 0.1] for f in XBRL_FEATURES}}
+        {
+            "cik": [1, 1, 2],
+            "accession_number": ["p1", "p2", "p3"],
+            **{f: [0.5, 0.6, 0.1] for f in XBRL_FEATURES},
+        }
     )
     ds = build_dataset(u, tagged=tagged, features=features)
     got = {r["accession_number"]: r for r in ds.iter_rows(named=True)}
@@ -73,3 +77,42 @@ def test_build_dataset_end_to_end():
     assert got["p3"]["target"] == 0  # the 2.04 was filtered out
     assert got["p1"]["severe_8k_12m"] == 1.0  # the benign 3.01 still counts as a signal
     assert list(ds.columns[-len(FEATURES) :]) == list(FEATURES)
+
+
+def test_co_registrants_sharing_an_accession_are_not_multiplied():
+    """A parent and its subsidiary file one 10-K under one accession number."""
+    periodic = pl.DataFrame(
+        [
+            (1, "shared", "10-K", date(2019, 3, 1), date(2018, 12, 31)),
+            (2, "shared", "10-K", date(2019, 3, 1), date(2018, 12, 31)),
+        ],
+        schema=PERIODIC_SCHEMA,
+        orient="row",
+    )
+    ek = eightk(
+        [
+            (1, "k", date(2019, 1, 1), "4.02", "a.htm"),
+            (2, "k", date(2019, 1, 1), "4.02", "a.htm"),
+        ]
+    )
+    u = Universe(pl.DataFrame({"cik": [1, 2]}), periodic, ek, date(2022, 1, 1))
+    tagged = pl.DataFrame(
+        schema={
+            "cik": pl.Int64,
+            "accession_number": pl.String,
+            "filing_date": pl.Date,
+            "item": pl.String,
+            "tags": pl.List(pl.String),
+        }
+    )
+    features = pl.DataFrame(
+        {
+            "cik": [1, 2],
+            "accession_number": ["shared", "shared"],
+            **{f: [0.1, 0.9] for f in XBRL_FEATURES},
+        }
+    )
+    ds = build_dataset(u, tagged=tagged, features=features)
+    assert ds.height == 2
+    assert dict(ds.select("cik", "liab_to_assets").iter_rows()) == {1: 0.1, 2: 0.9}
+    assert ds["severe_8k_12m"].to_list() == [1.0, 1.0]

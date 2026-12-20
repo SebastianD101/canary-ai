@@ -28,6 +28,7 @@ _zip: zipfile.ZipFile | None = None
 
 
 def company_features(cf: CompanyFacts, rows: Iterable[Row]) -> list[dict[str, Any]]:
+    """Feature rows keyed by (cik, accession): co-registrants share accession numbers."""
     idx = FactIndex.from_company_facts(cf)
     out = []
     for accession, form, filing_date, report_date in rows:
@@ -36,7 +37,7 @@ def company_features(cf: CompanyFacts, rows: Iterable[Row]) -> list[dict[str, An
             continue
         feats = row_features(idx, form=form, filing_date=filing_date, report_date=end)
         if feats is not None:
-            out.append({"accession_number": accession, **feats})
+            out.append({"cik": cf.cik, "accession_number": accession, **feats})
     return out
 
 
@@ -72,5 +73,5 @@ def build_features(zip_path: Path, periodic: pl.DataFrame, *, workers: int = 4) 
             rows.extend(part)
             if i % 1000 == 0:
                 logger.info("%d/%d companies", i, len(tasks))
-    schema = {"accession_number": pl.String, **{f: pl.Float64 for f in FEATURES}}
+    schema = {"cik": pl.Int64, "accession_number": pl.String, **{f: pl.Float64 for f in FEATURES}}
     return pl.DataFrame(rows, schema=schema, orient="row") if rows else pl.DataFrame(schema=schema)

@@ -91,7 +91,7 @@ def raw_events(eightk: pl.DataFrame) -> pl.DataFrame:
             )
         )
         .select("cik", "accession_number", "filing_date", "item", "url")
-        .unique(["accession_number", "item"], keep="first", maintain_order=True)
+        .unique(["cik", "accession_number", "item"], keep="first", maintain_order=True)
     )
 
 
@@ -125,7 +125,10 @@ def tag_events(events: pl.DataFrame, fetch: Callable[[str], bytes], store: Path)
     todo = events.filter(pl.col("item").is_in(FILTERED_ITEMS)).join(
         done_keys, on=["accession_number", "item"], how="anti"
     )
-    by_doc = todo.group_by("accession_number", "url", maintain_order=True).agg("item")
+    # Co-registrants file one document under several CIKs: fetch it once.
+    by_doc = todo.group_by("accession_number", maintain_order=True).agg(
+        pl.col("url").first(), pl.col("item").unique(maintain_order=True)
+    )
     store.parent.mkdir(parents=True, exist_ok=True)
     with store.open("a", encoding="utf-8") as fh:
         for i, (accession, url, items) in enumerate(by_doc.iter_rows(), 1):

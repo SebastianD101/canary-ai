@@ -186,3 +186,25 @@ def test_label_rows_horizon_is_inclusive():
     assert out["target"].to_list() == [1]
     out = label_rows(rows, events_df([(1, date(2021, 1, 1))]), data_end=date(2022, 1, 1))
     assert out["target"].to_list() == [0]
+
+
+def test_co_registrant_8k_is_an_event_for_both_and_fetched_once(tmp_path):
+    events = raw_events(
+        eightk(
+            [
+                (1, "0001-23-000009", date(2023, 1, 5), "2.04", "a.htm"),
+                (2, "0001-23-000009", date(2023, 1, 5), "2.04", "a.htm"),
+            ]
+        )
+    )
+    assert events["cik"].to_list() == [1, 2]
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        return WEWORK_8K.read_bytes()
+
+    tagged = tag_events(events, fetch, tmp_path / "t.jsonl")
+    assert len(calls) == 1
+    assert tagged.height == 2
+    assert all("bankruptcy_triggered" in t for t in tagged["tags"].to_list())
