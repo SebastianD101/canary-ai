@@ -18,8 +18,8 @@ dist/
 htmlcov/
 
 # Local data and caches (raw filings, bulk zips, SQLite)
-data/
-cache/
+/data/
+/cache/
 *.sqlite
 *.db
 
