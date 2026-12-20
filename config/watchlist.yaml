@@ -1,0 +1,120 @@
+# The 25 companies the daily run monitors. Separate from the training universe.
+#
+# stressed: picked from real distress 8-Ks (Items 1.03, 2.04, 3.01) filed in the
+#   last 120 days, found with `make scan-distress` and checked by reading each
+#   filing. Most are stressed but not (yet) bankrupt, which is where an early
+#   warning matters; two filed chapter 11 days before the list was built.
+# control: large, healthy companies with no high-severity signal in the prior
+#   12 months. They should stay quiet; an alert on one is a false alarm.
+
+as_of: 2026-12-14
+companies:
+  - ticker: OPTU
+    cik: 1702780
+    name: "Optimum Communications, Inc."
+    group: stressed
+    reason: "2026-12-01 8-K Item 2.04 (0001702780-26-000080): subsidiary CSC Holdings skipped ~$76M of interest due Dec 1, entering a grace period"
+  - ticker: MDIA
+    cik: 1784254
+    name: "Mediaco Holding Inc."
+    group: stressed
+    reason: "2026-12-04 8-K Item 2.04 (0001784254-26-000059): missed a scheduled credit-agreement payment (~$45M outstanding): event of default"
+  - ticker: FTHM
+    cik: 1753162
+    name: "Fathom Holdings Inc."
+    group: stressed
+    reason: "2026-12-04 8-K Item 2.04+3.01 (0001437749-26-038929): missed a required payment on its senior secured convertible notes on Nov 30; Nasdaq staff determined to delist (bid at or below $0.10)"
+  - ticker: FLYE
+    cik: 1975940
+    name: "Fly-E Group, Inc."
+    group: stressed
+    reason: "2026-11-04 8-K Item 2.04 (0001213900-26-116000): lender sued for repayment of its matured revolver after a forbearance; repeated late 10-Q/10-K notices"
+  - ticker: HUBG
+    cik: 940942
+    name: "Hub Group, Inc."
+    group: stressed
+    reason: "2026-11-17 8-K Item 3.01 (0001193125-26-465632): Nasdaq notice for not filing its Q3 2026 10-Q on time"
+  - ticker: CNTY
+    cik: 911147
+    name: "Century Casinos, Inc."
+    group: stressed
+    reason: "2026-12-04 8-K Item 3.01 (0000911147-26-000061): Nasdaq notice for not filing its Q3 2026 10-Q on time (NT 10-Q filed)"
+  - ticker: HAIN
+    cik: 910406
+    name: "The Hain Celestial Group, Inc."
+    group: stressed
+    reason: "2026-09-28 8-K Item 3.01 (0001193125-26-405350): below $1 bid price; applied to move from Nasdaq Global Select to Capital Market for more time"
+  - ticker: LVWR
+    cik: 1898795
+    name: "LiveWire Group, Inc."
+    group: stressed
+    reason: "2026-12-10 8-K Item 1.03+2.04 (0001898795-26-000141): filed chapter 11 on 2026-12-09; filing accelerated its term loan"
+  - ticker: INV
+    cik: 2001557
+    name: "Innventure, Inc."
+    group: stressed
+    reason: "2026-12-04 8-K Item 3.01 (0002001557-26-000211): filed chapter 11 on 2026-12-02"
+  - ticker: AAPL
+    cik: 320193
+    name: "Apple Inc."
+    group: control
+  - ticker: MSFT
+    cik: 789019
+    name: "Microsoft Corp."
+    group: control
+  - ticker: JNJ
+    cik: 200406
+    name: "Johnson & Johnson"
+    group: control
+  - ticker: PG
+    cik: 80424
+    name: "Procter & Gamble Co."
+    group: control
+  - ticker: KO
+    cik: 21344
+    name: "Coca-Cola Co."
+    group: control
+  - ticker: PEP
+    cik: 77476
+    name: "PepsiCo, Inc."
+    group: control
+  - ticker: WMT
+    cik: 104169
+    name: "Walmart Inc."
+    group: control
+  - ticker: COST
+    cik: 909832
+    name: "Costco Wholesale Corp."
+    group: control
+  - ticker: HD
+    cik: 354950
+    name: "The Home Depot, Inc."
+    group: control
+  - ticker: MCD
+    cik: 63908
+    name: "McDonald's Corp."
+    group: control
+  - ticker: UNP
+    cik: 100885
+    name: "Union Pacific Corp."
+    group: control
+  - ticker: CAT
+    cik: 18230
+    name: "Caterpillar Inc."
+    group: control
+  - ticker: LIN
+    cik: 1707925
+    name: "Linde plc"
+    group: control
+  - ticker: NEE
+    cik: 753308
+    name: "NextEra Energy, Inc."
+    group: control
+  - ticker: VZ
+    cik: 732712
+    name: "Verizon Communications Inc."
+    group: control
+  - ticker: CMCSA
+    cik: 1166691
+    name: "Comcast Corp."
+    group: control
