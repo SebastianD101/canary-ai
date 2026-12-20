@@ -107,6 +107,6 @@ def markdown(report: dict[str, Any]) -> str:
 def write_report(report: dict[str, Any], out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "model_metrics.json").write_text(
-        json.dumps(report, indent=2, default=str), encoding="utf-8"
+        json.dumps(report, indent=2, default=str), encoding="utf-8", newline="\n"
     )
-    (out_dir / "model_metrics.md").write_text(markdown(report), encoding="utf-8")
+    (out_dir / "model_metrics.md").write_text(markdown(report), encoding="utf-8", newline="\n")
