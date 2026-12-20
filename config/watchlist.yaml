@@ -4,6 +4,9 @@
 #   last 120 days, found with `make scan-distress` and checked by reading each
 #   filing. Most are stressed but not (yet) bankrupt, which is where an early
 #   warning matters; two filed chapter 11 days before the list was built.
+# false_alarm: scary-looking 8-Ks that are not distress under the label rules
+#   (an Item 3.01 for a late 10-Q is filtered out). The agent should flag the
+#   filing but not raise a distress alert.
 # control: large, healthy companies with no high-severity signal in the prior
 #   12 months. They should stay quiet; an alert on one is a false alarm.
 
@@ -32,12 +35,12 @@ companies:
   - ticker: HUBG
     cik: 940942
     name: "Hub Group, Inc."
-    group: stressed
+    group: false_alarm
     reason: "2026-11-17 8-K Item 3.01 (0001193125-26-465632): Nasdaq notice for not filing its Q3 2026 10-Q on time"
   - ticker: CNTY
     cik: 911147
     name: "Century Casinos, Inc."
-    group: stressed
+    group: false_alarm
     reason: "2026-12-04 8-K Item 3.01 (0000911147-26-000061): Nasdaq notice for not filing its Q3 2026 10-Q on time (NT 10-Q filed)"
   - ticker: HAIN
     cik: 910406

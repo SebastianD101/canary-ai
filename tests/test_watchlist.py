@@ -19,7 +19,9 @@ def test_committed_watchlist_is_valid():
     assert len(wl.companies) == MAX_SIZE
     stressed = wl.group("stressed")
     assert len(stressed) >= 3, "the demo needs some stressed names to produce alerts"
-    assert all(c.reason for c in stressed), "stressed names must cite the filing"
+    flagged = stressed + wl.group("false_alarm")
+    assert all(c.reason for c in flagged), "stressed/false_alarm names must cite the filing"
+    assert len(wl.group("false_alarm")) >= 1
     assert len(wl.group("control")) >= 10
 
 

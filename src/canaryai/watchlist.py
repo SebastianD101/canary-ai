@@ -3,8 +3,10 @@
 Kept separate from the training universe. Each entry stores its CIK so the
 daily run needs no ticker lookup, and `group` records why it is there:
 `stressed` names were picked from recent distress 8-Ks (see
-scripts/scan_distress.py) so the demo produces alerts; `control` names are
-healthy companies that should stay quiet.
+scripts/scan_distress.py) so the demo produces alerts; `false_alarm` names
+have a scary-looking 8-K that the label rules do not count as distress (such as
+a late-filing 3.01); `control` names are healthy companies that should stay
+quiet.
 """
 
 from __future__ import annotations
@@ -28,8 +30,8 @@ class WatchlistEntry(BaseModel):
     ticker: str
     cik: int = Field(gt=0)
     name: str
-    group: Literal["stressed", "control"]
-    reason: str = ""  # for stressed names: the filing that put it on the list
+    group: Literal["stressed", "false_alarm", "control"]
+    reason: str = ""  # for stressed/false_alarm names: the filing behind it
 
     @field_validator("ticker")
     @classmethod
